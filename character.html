@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>认识鹿野 · 豆绿集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <style>
+    .char-hero {
+      padding: 56px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .char-hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .char-hero-grid { grid-template-columns: 1fr; gap: 32px; } }
+
+    .char-portrait {
+      position: relative;
+      aspect-ratio: 4/5;
+      max-width: 480px;
+      margin: 0 auto;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(160deg, var(--bean-green-100), var(--bean-green-200));
+      box-shadow: var(--shadow-3);
+    }
+    .char-portrait svg { width: 100%; height: 100%; }
+
+    .stat-card {
+      padding: 16px 18px;
+      background: var(--paper-50);
+      border: 1px solid var(--paper-300);
+      border-radius: 12px;
+    }
+    .stat-card .label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--bean-green-600); margin-bottom: 4px; }
+    .stat-card .value { font-family: var(--font-serif-cn); font-weight: 600; font-size: 16px; color: var(--ink-900); }
+
+    .lore-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 768px) { .lore-grid { grid-template-columns: 1fr; } }
+
+    .lore-card {
+      padding: 20px;
+      background: var(--paper-50);
+      border: 1px solid var(--paper-300);
+      border-left: 3px solid var(--bean-green-500);
+      border-radius: 12px;
+    }
+    .lore-card h4 { color: var(--bean-green-700); margin-bottom: 8px; font-size: 16px; }
+    .lore-card p { font-size: 13px; color: var(--ink-600); line-height: 1.7; }
+
+    .power-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--paper-50);
+      border: 1px solid var(--paper-300);
+      border-radius: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .power-name { font-family: var(--font-serif-cn); font-weight: 600; }
+    .power-desc { font-size: 12px; color: var(--ink-500); margin-top: 2px; }
+    .power-tier { display: flex; gap: 2px; }
+    .power-tier span { width: 12px; height: 6px; background: var(--paper-300); border-radius: 1px; }
+    .power-tier span.on { background: var(--bean-green-500); }
+
+    .palette-strip { display: flex; gap: 0; border-radius: 10px; overflow: hidden; height: 60px; }
+    .palette-strip > div { flex: 1; position: relative; }
+    .palette-strip > div::after { content: attr(data-name); position: absolute; bottom: 4px; left: 4px; right: 4px; font-size: 10px; font-family: var(--font-mono); color: rgba(255,255,255,0.9); text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+  <div id="topbar"></div>
+
+  <!-- HERO -->
+  <section class="char-hero bg-paper">
+    <div class="bean-spirit" style="top: 40px; right: 8%; width: 24px; height: 24px; opacity: 0.4;">${bean}</div>
+    <div class="bean-spirit" style="bottom: 60px; left: 6%; width: 20px; height: 20px; opacity: 0.3; animation-delay: 3s;">${bean}</div>
+
+    <div class="container" style="position: relative; z-index: 1;">
+      <div class="char-hero-grid">
+        <div>
+          <div class="kicker" style="margin-bottom: 16px;">认识鹿野 · L U Y E</div>
+          <h1 style="margin-bottom: 20px;">把世界读进卷轴里的<br/>那个<span style="color: var(--bean-green-600);">古灵</span>。</h1>
+          <p class="lead" style="font-size: 18px; line-height: 1.7; margin-bottom: 28px;" id="hero-bio"></p>
+
+          <div class="tag-row" id="hero-tags" style="margin-bottom: 32px;"></div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="stat-card">
+              <div class="label">所属</div>
+              <div class="value" id="stat-series"></div>
+            </div>
+            <div class="stat-card">
+              <div class="label">属性</div>
+              <div class="value" id="stat-role"></div>
+            </div>
+            <div class="stat-card">
+              <div class="label">代表色</div>
+              <div class="value" id="stat-color"></div>
+            </div>
+            <div class="stat-card">
+              <div class="label">常驻地</div>
+              <div class="value" id="stat-residence"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="char-portrait" id="portrait"></div>
+          <div style="display: flex; gap: 8px; justify-content: center; margin-top: 16px;">
+            <a href="comics.html" class="btn btn-ink" style="padding: 10px 18px;">${book} 看他的故事</a>
+            <a href="gallery.html" class="btn btn-outline" style="padding: 10px 18px;">${palette} 同人画作</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 配色 -->
+  <section class="section" style="padding-top: 32px;">
+    <div class="container">
+      <div class="kicker" style="margin-bottom: 12px;">视觉基因</div>
+      <h2 style="margin-bottom: 8px;">鹿野的 5 种主色</h2>
+      <p style="color: var(--ink-600); margin-bottom: 24px;">这些是所有官方与高赞同人画里反复出现的色调。投稿时尽量带上其中至少 2 种。</p>
+      <div class="palette-strip" id="palette-strip"></div>
+    </div>
+  </section>
+
+  <!-- Lore -->
+  <section class="section" style="padding-top: 32px;">
+    <div class="container">
+      <div class="kicker" style="margin-bottom: 12px;">小传 · 4 段</div>
+      <h2 style="margin-bottom: 24px;">关于他，原作里没明说的事</h2>
+      <div class="lore-grid" id="lore-grid"></div>
+    </div>
+  </section>
+
+  <!-- 能力 -->
+  <section class="section bg-paper" style="padding: 56px 0;">
+    <div class="container">
+      <div class="grid" style="grid-template-columns: 1fr 1.4fr; gap: 36px;">
+        <div>
+          <div class="kicker" style="margin-bottom: 12px;">能力设定</div>
+          <h2 style="margin-bottom: 12px;">4 门"卷书"技艺</h2>
+          <p style="color: var(--ink-600); font-size: 14px; line-height: 1.7;">鹿野的能力大多以"读"和"凝"为媒介。
+            越安静的地方，他的灵气越完整；越喧嚣的地方，他的存在感越弱。</p>
+        </div>
+        <div id="power-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 同人设定 -->
+  <section class="section">
+    <div class="container">
+      <div class="kicker" style="margin-bottom: 12px;">社区同人设定</div>
+      <h2 style="margin-bottom: 8px;">园子里大家脑补的 3 个新设定</h2>
+      <p style="color: var(--ink-600); font-size: 14px; margin-bottom: 28px;">以下为社区同人创作中流行的二设，欢迎认领 / 改写 / 续写。</p>
+      <div class="grid grid-3">
+        <div class="card card-pad">
+          <div style="font-family: var(--font-display); color: var(--bean-green-600); font-size: 14px; margin-bottom: 8px;">二设 · 01</div>
+          <h3 style="margin-bottom: 8px;">现代分店线</h3>
+          <p style="font-size: 13px; color: var(--ink-600); line-height: 1.65;">鹿野在现代城市开了一间旧书咖啡馆，豆绿灵是店里的"灵工"。</p>
+          <div class="flex items-center gap-2" style="margin-top: 16px; font-size: 12px; color: var(--ink-500);">
+            <div class="avatar avatar-sm">鹿</div> 8 个同好连载中 · 累计 124 章
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div style="font-family: var(--font-display); color: var(--bean-green-600); font-size: 14px; margin-bottom: 8px;">二设 · 02</div>
+          <h3 style="margin-bottom: 8px;">江湖夜行</h3>
+          <p style="font-size: 13px; color: var(--ink-600); line-height: 1.65;">与无限的江湖夜行记，每到一处就留下一卷地方风物志。</p>
+          <div class="flex items-center gap-2" style="margin-top: 16px; font-size: 12px; color: var(--ink-500);">
+            <div class="avatar avatar-sm">罗</div> 3 个作者接力 · 累计 48 章
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div style="font-family: var(--font-display); color: var(--bean-green-600); font-size: 14px; margin-bottom: 8px;">二设 · 03</div>
+          <h3 style="margin-bottom: 8px;">豆绿动物园</h3>
+          <p style="font-size: 13px; color: var(--ink-600); line-height: 1.65;">他的豆绿灵其实能化形成任何小动物，是行走的灵气图鉴。</p>
+          <div class="flex items-center gap-2" style="margin-top: 16px; font-size: 12px; color: var(--ink-500);">
+            <div class="avatar avatar-sm">豆</div> 32 个 Q 版小剧场
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 相关作品 -->
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="flex items-end justify-between" style="margin-bottom: 24px;">
+        <div>
+          <div class="kicker" style="margin-bottom: 8px;">相关作品</div>
+          <h2>园子里关于他的画</h2>
+        </div>
+        <a href="gallery.html" class="btn btn-outline">看更多 <span data-icon="arrow-right"></span></a>
+      </div>
+      <div class="masonry" id="related-grid" style="columns: 4; column-gap: 16px;">
+        <!-- JS injects -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 行动召唤 -->
+  <section class="section" style="padding: 56px 0;">
+    <div class="container">
+      <div class="card card-pad" style="padding: 40px 32px; text-align: center; background: linear-gradient(180deg, var(--bean-green-50), var(--paper-100));">
+        <h2 style="margin-bottom: 12px;">你心中的鹿野是什么样的？</h2>
+        <p style="color: var(--ink-600); margin-bottom: 24px; max-width: 50ch; margin-left: auto; margin-right: auto;">园子里的鹿野，已经有 2,481 个版本了。<br/>下一个，由你来画。</p>
+        <a href="create.html" class="btn btn-primary" style="padding: 12px 24px;">${upload} 画一个我的鹿野</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer"></div>
+
+  <script src="assets/js/site.js"></script>
+  <script>
+    document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = DL.icon(el.dataset.icon));
+    document.querySelectorAll('.bean-spirit').forEach(el => el.innerHTML = DL.icon('bean'));
+    DL.mountChrome();
+
+    const ch = DL.MOCK_CHARACTER;
+
+    document.getElementById('hero-bio').textContent = ch.shortBio;
+    document.getElementById('hero-tags').innerHTML = ch.tags.map(t => `<span class="tag">#${t}</span>`).join('');
+    document.getElementById('stat-series').textContent = ch.series;
+    document.getElementById('stat-role').textContent = ch.role;
+    document.getElementById('stat-color').innerHTML = `<span style="display:inline-block;width:12px;height:12px;background:${ch.palette.primary};border-radius:2px;margin-right:6px;vertical-align:middle;"></span>豆绿 ${ch.palette.primary}`;
+    document.getElementById('stat-residence').textContent = ch.residence;
+
+    // Portrait（用真实图：雪窗侧影，最像鹿野）
+    document.getElementById('portrait').innerHTML = DL.mockArtworkSVG({
+      id: 'portrait', image: 'luye_02.jpg', title: '雪窗侧影'
+    });
+
+    // Palette strip
+    const strip = [
+      { color: ch.palette.primary,  name: '豆绿' },
+      { color: ch.palette.accent,   name: '深绿' },
+      { color: ch.palette.paper,    name: '古纸' },
+      { color: ch.palette.spirit,   name: '灵气' },
+      { color: ch.palette.cinnabar, name: '朱砂' },
+    ];
+    document.getElementById('palette-strip').innerHTML = strip.map(p => `<div style="background:${p.color};" data-name="${p.name}"></div>`).join('');
+
+    // Lore
+    document.getElementById('lore-grid').innerHTML = ch.lore.map(l => `
+      <div class="lore-card">
+        <h4>${l.title}</h4>
+        <p>${l.body}</p>
+      </div>
+    `).join('');
+
+    // Powers
+    document.getElementById('power-list').innerHTML = ch.powers.map(p => `
+      <div class="power-row">
+        <div>
+          <div class="power-name">${p.name}</div>
+          <div class="power-desc">${p.desc}</div>
+        </div>
+        <div class="power-tier" title="${p.tier}/5">
+          ${Array.from({ length: 5 }, (_, i) => `<span class="${i < p.tier ? 'on' : ''}"></span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    // Related artworks
+    document.getElementById('related-grid').innerHTML = ['w1','w2','w4','w7','w11','w14','w6','w12'].map(id => {
+      const a = DL.getArtwork(id);
+      return `
+        <a href="gallery.html#${id}" style="break-inside:avoid;display:block;margin-bottom:16px;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:3/4;background:var(--paper-200);transition:transform 0.2s;box-shadow:var(--shadow-1);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          ${DL.mockArtworkSVG(a, DL.getPalette(id))}
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 12px;background:linear-gradient(180deg,transparent,rgba(31,26,20,0.7));color:var(--paper-50);font-size:12px;">
+            <div style="font-weight:500;">${a.title}</div>
+            <div style="opacity:0.8;font-size:10px;margin-top:2px;">${DL.getArtist(a.artist).name} · ❤ ${a.likes.toLocaleString()}</div>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+    // Button icons
+    document.querySelector('a[href="comics.html"]').innerHTML = DL.icon('book-open') + ' 看他的故事';
+    document.querySelector('a[href="gallery.html"]').innerHTML = DL.icon('palette') + ' 同人画作';
+    document.querySelector('a[href="create.html"].btn-primary').innerHTML = DL.icon('upload') + ' 画一个我的鹿野';
+  </script>
+</body>
+</html>

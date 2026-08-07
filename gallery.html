@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>同人画廊 · 豆绿集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <style>
+    /* 瀑布流 */
+    .masonry { columns: 2; column-gap: 16px; }
+    @media (min-width: 640px) { .masonry { columns: 3; } }
+    @media (min-width: 1024px) { .masonry { columns: 4; } }
+    @media (min-width: 1400px) { .masonry { columns: 5; } }
+    .masonry-item { break-inside: avoid; margin-bottom: 16px; }
+
+    .work-card {
+      position: relative;
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--paper-200);
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: var(--shadow-1);
+    }
+    .work-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-3); }
+    .work-card .art-svg {
+      width: 100%;
+      display: block;
+    }
+    .work-card .art-svg.tall { aspect-ratio: 3/4; }
+    .work-card .art-svg.wide { aspect-ratio: 4/3; }
+    .work-card .art-svg.sq   { aspect-ratio: 1/1; }
+
+    .work-card .meta {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 36px 14px 12px;
+      background: linear-gradient(180deg, transparent, rgba(31,26,20,0.85));
+      color: var(--paper-50);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .work-card:hover .meta { opacity: 1; }
+
+    .work-card .title-overlay {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(31,26,20,0.65);
+      backdrop-filter: blur(8px);
+      color: var(--paper-50);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .work-card .actions {
+      position: absolute;
+      top: 10px; right: 10px;
+      display: flex; gap: 6px;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .work-card:hover .actions { opacity: 1; }
+    .work-card .icon-btn {
+      width: 32px; height: 32px;
+      background: rgba(31,26,20,0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      color: var(--paper-50);
+      display: grid; place-items: center;
+      transition: all 0.15s;
+    }
+    .work-card .icon-btn:hover { background: var(--ink-900); transform: scale(1.08); }
+    .work-card .icon-btn.active { background: var(--cinnabar-500); color: var(--paper-50); }
+    .work-card .icon-btn.bm.active { background: var(--bean-green-500); }
+
+    /* 标签筛选 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px 20px;
+      background: var(--paper-50);
+      border: 1px solid var(--paper-300);
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+    .filter-bar .group-label {
+      font-size: 12px;
+      color: var(--ink-500);
+      font-weight: 500;
+      align-self: center;
+      margin-right: 4px;
+    }
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: var(--paper-100);
+      color: var(--ink-700);
+      border: 1px solid var(--paper-300);
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { background: var(--bean-green-50); border-color: var(--bean-green-300); }
+    .filter-btn.active { background: var(--bean-green-500); color: var(--paper-50); border-color: var(--bean-green-500); }
+
+    /* 大图模态 */
+    .modal {
+      position: fixed; inset: 0;
+      background: rgba(31,26,20,0.85);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal.open { display: flex; animation: fadeIn 0.2s; }
+    .modal-content {
+      background: var(--paper-50);
+      border-radius: 18px;
+      max-width: 1000px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+    }
+    @media (max-width: 768px) { .modal-content { grid-template-columns: 1fr; max-height: 95vh; overflow-y: auto; } }
+    .modal-image { background: var(--paper-200); display: grid; place-items: center; }
+    .modal-image svg, .modal-image img { width: 100%; height: 100%; max-height: 90vh; object-fit: contain; }
+    .modal-info { padding: 32px; overflow-y: auto; }
+    .modal-info h2 { margin-bottom: 8px; }
+    .modal-info .lead { font-size: 14px; margin-bottom: 16px; }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px;
+      width: 40px; height: 40px;
+      background: rgba(31,26,20,0.6);
+      color: var(--paper-50);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="topbar"></div>
+
+  <section class="section" style="padding-top: 40px; padding-bottom: 0;">
+    <div class="container">
+      <div class="kicker" style="margin-bottom: 12px;">同人画廊</div>
+      <div class="flex items-end justify-between" style="flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+        <div>
+          <h1>鹿野的画 · 14 件好物</h1>
+          <p class="lead" style="margin-top: 8px;">按热度排序 · 多标签筛选 · 点击查看详情</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline active" data-sort="hot" id="sort-hot">🔥 热度</button>
+          <button class="btn btn-outline" data-sort="new" id="sort-new">⏱ 最新</button>
+          <button class="btn btn-outline" data-sort="ai" id="sort-ai">✨ AI 创作</button>
+        </div>
+      </div>
+
+      <!-- 筛选条 -->
+      <div class="filter-bar">
+        <span class="group-label">类型</span>
+        <button class="filter-btn active" data-type="all">全部</button>
+        <button class="filter-btn" data-type="illustration">插画</button>
+        <button class="filter-btn" data-type="study">设定/考据</button>
+        <button class="filter-btn" data-type="cp">CP向</button>
+        <button class="filter-btn" data-type="ai">AI 创作</button>
+        <span class="group-label" style="margin-left: 12px;">标签</span>
+        <button class="filter-btn" data-tag="古风">#古风</button>
+        <button class="filter-btn" data-tag="卷轴">#卷轴</button>
+        <button class="filter-btn" data-tag="豆绿灵气">#豆绿灵气</button>
+        <button class="filter-btn" data-tag="氛围">#氛围</button>
+        <button class="filter-btn" data-tag="Q版">#Q版</button>
+        <button class="filter-btn" data-tag="治愈">#治愈</button>
+        <button class="filter-btn" data-tag="CP">#CP</button>
+        <button class="filter-btn" data-tag="雪">#雪</button>
+        <button class="filter-btn" data-tag="夜景">#夜景</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 8px;">
+    <div class="container">
+      <div class="masonry" id="masonry"></div>
+
+      <div id="empty-state" style="display: none; text-align: center; padding: 64px 0; color: var(--ink-500);">
+        <div class="bean-spirit" style="position: relative; width: 48px; height: 48px; margin: 0 auto 16px; opacity: 0.5;">${bean}</div>
+        <div>没有匹配的作品，换个标签试试？</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer"></div>
+
+  <!-- 详情模态 -->
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close">${close}</button>
+    <div class="modal-content">
+      <div class="modal-image" id="modal-image"></div>
+      <div class="modal-info" id="modal-info"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/site.js"></script>
+  <script>
+    document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = DL.icon(el.dataset.icon));
+    DL.mountChrome();
+
+    // 替换 ${bean} ${close} 占位
+    document.querySelectorAll('.bean-spirit').forEach(el => el.innerHTML = DL.icon('bean'));
+    document.getElementById('modal-close').innerHTML = DL.icon('x');
+
+    let currentSort = 'hot';
+    let currentType = 'all';
+    let currentTag = null;
+
+    // 类型映射（演示用）
+    function getType(a) {
+      if (a.tags.includes('CP')) return 'cp';
+      if (a.tags.includes('设定') || a.tags.includes('考据') || a.tags.includes('解读')) return 'study';
+      if (a.tags.includes('研究') || a.tags.includes('图鉴')) return 'study';
+      // 抽象/研究类的几张归到 AI 灵感
+      if (['w5', 'w6', 'w11', 'w12', 'w16'].includes(a.id)) return 'ai';
+      return 'illustration';
+    }
+    function isAI(a) { return ['w5', 'w6', 'w11', 'w12', 'w16'].includes(a.id); }
+
+    function render() {
+      const all = [...DL.MOCK_ARTWORKS];
+      // 过滤
+      let filtered = all.filter(a => {
+        if (currentType !== 'all' && getType(a) !== currentType) return false;
+        if (currentTag && !a.tags.includes(currentTag)) return false;
+        return true;
+      });
+      // 排序
+      if (currentSort === 'hot') filtered.sort((a, b) => b.likes - a.likes);
+      else if (currentSort === 'new') filtered.sort((a, b) => hash(b.id) - hash(a.id));
+      else if (currentSort === 'ai') filtered = filtered.filter(isAI);
+
+      const grid = document.getElementById('masonry');
+      const empty = document.getElementById('empty-state');
+      if (filtered.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+
+      grid.innerHTML = filtered.map(a => {
+        const ar = DL.getArtist(a.artist);
+        const liked = DL.user.isLiked(a.id);
+        const bookmarked = DL.user.isBookmarked(a.id);
+        return `
+          <div class="masonry-item">
+            <div class="work-card" data-id="${a.id}">
+              <div class="art-svg ${a.aspect}">${DL.mockArtworkSVG(a, DL.getPalette(a.id))}</div>
+              <div class="title-overlay">${a.title}</div>
+              ${isAI(a) ? '<div class="title-overlay" style="left:auto; right:10px; background: rgba(143,168,118,0.9);">✨ AI</div>' : ''}
+              <div class="actions">
+                <button class="icon-btn like ${liked ? 'active' : ''}" data-action="like" data-id="${a.id}">${like}</button>
+                <button class="icon-btn bm ${bookmarked ? 'active' : ''}" data-action="bookmark" data-id="${a.id}">${bm}</button>
+              </div>
+              <div class="meta">
+                <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 15px; margin-bottom: 4px;">${a.title}</div>
+                <div style="font-size: 12px; opacity: 0.8; margin-bottom: 8px;">by ${ar.name}</div>
+                <div class="tag-row">${a.tags.slice(0, 3).map(t => `<span class="tag" style="background: rgba(255,255,255,0.15); color: var(--paper-50); border-color: transparent; font-size: 10px; padding: 2px 8px;">${t}</span>`).join('')}</div>
+                <div class="flex gap-3" style="margin-top: 10px; font-size: 12px;">
+                  <span class="stat" style="color: var(--paper-50);">❤ <strong>${a.likes.toLocaleString()}</strong></span>
+                  <span class="stat" style="color: var(--paper-50);">🔖 <strong>${a.bookmarks.toLocaleString()}</strong></span>
+                  <span class="stat" style="color: var(--paper-50);">💬 <strong>${a.comments}</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 事件
+      grid.querySelectorAll('.work-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-action]')) return;
+          openModal(card.dataset.id);
+        });
+      });
+      grid.querySelectorAll('[data-action="like"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          const liked = DL.user.toggleLike(id);
+          btn.classList.toggle('active', liked);
+          btn.innerHTML = DL.icon('heart');
+          DL.toast(liked ? '已加入喜欢' : '已取消喜欢', liked ? 'pass' : 'warn');
+        });
+      });
+      grid.querySelectorAll('[data-action="bookmark"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          const bm = DL.user.toggleBookmark(id);
+          btn.classList.toggle('active', bm);
+          btn.innerHTML = DL.icon('bookmark');
+          DL.toast(bm ? '已收入收藏夹' : '已移出收藏夹', bm ? 'pass' : 'warn');
+        });
+      });
+    }
+
+    function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; } return h; }
+
+    // 排序
+    document.querySelectorAll('[data-sort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-sort]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSort = btn.dataset.sort;
+        render();
+      });
+    });
+    // 类型
+    document.querySelectorAll('[data-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentType = btn.dataset.type;
+        render();
+      });
+    });
+    // 标签
+    document.querySelectorAll('[data-tag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isActive = btn.classList.contains('active');
+        document.querySelectorAll('[data-tag]').forEach(b => b.classList.remove('active'));
+        if (!isActive) { btn.classList.add('active'); currentTag = btn.dataset.tag; }
+        else { currentTag = null; }
+        render();
+      });
+    });
+
+    // 模态
+    function openModal(id) {
+      const a = DL.getArtwork(id);
+      const ar = DL.getArtist(a.artist);
+      document.getElementById('modal-image').innerHTML = DL.mockArtworkSVG(a, DL.getPalette(a.id)).replace('viewBox="0 0 100 100"', 'viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"').replace('style="width:100%;height:100%;display:block;background:'+DL.getPalette(a.id).bg, 'style="width:100%;height:100%;display:block;background:'+DL.getPalette(a.id).bg);
+      const liked = DL.user.isLiked(a.id);
+      const bookmarked = DL.user.isBookmarked(a.id);
+      document.getElementById('modal-info').innerHTML = `
+        <div class="kicker" style="margin-bottom: 6px;">${isAI(a) ? '✨ AI 辅助创作' : '手绘'}</div>
+        <h2>${a.title}</h2>
+        <div class="flex items-center gap-2" style="margin-top: 12px; margin-bottom: 16px;">
+          <div class="avatar">${ar.name[0]}</div>
+          <div>
+            <div style="font-weight: 600; font-size: 14px;">${ar.name}</div>
+            <div style="font-size: 12px; color: var(--ink-500);">${ar.handle} · ${ar.bio}</div>
+          </div>
+        </div>
+        <p class="lead" style="font-size: 14px; margin-bottom: 16px;">${a.prompt}</p>
+        <div class="tag-row" style="margin-bottom: 24px;">${a.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+        <div class="flex gap-3" style="margin-bottom: 24px;">
+          <button class="btn ${liked ? 'btn-cinnabar' : 'btn-outline'}" id="m-like" data-id="${a.id}">${heart} ${liked ? '已喜欢' : '喜欢'}</button>
+          <button class="btn ${bookmarked ? 'btn-primary' : 'btn-outline'}" id="m-bm" data-id="${a.id}">${bm} ${bookmarked ? '已收藏' : '收藏'}</button>
+          <a class="btn btn-ghost" href="community.html">${comment} 评论 · ${a.comments}</a>
+        </div>
+        <hr class="divider" style="margin: 24px 0;" />
+        <div class="kicker" style="margin-bottom: 8px;">相关推荐</div>
+        <div class="stack-tight">
+          ${DL.MOCK_ARTWORKS.filter(x => x.id !== a.id && x.tags.some(t => a.tags.includes(t))).slice(0, 3).map(x => `
+            <a href="#" onclick="event.preventDefault(); document.getElementById('modal').classList.remove('open'); setTimeout(()=>openModal('${x.id}'),100);" class="flex items-center gap-2" style="padding: 8px; border-radius: 8px; transition: background 0.15s;" onmouseover="this.style.background='var(--paper-100)'" onmouseout="this.style.background=''">
+              <div style="width: 48px; height: 48px; border-radius: 6px; overflow: hidden; flex-shrink: 0;">${DL.mockArtworkSVG(x, DL.getPalette(x.id)).replace('style="width:100%;height:100%;display:block;background:'+DL.getPalette(x.id).bg, 'style="width:48px;height:48px;display:block;background:'+DL.getPalette(x.id).bg)}</div>
+              <div style="font-size: 13px;">
+                <div style="font-weight: 500;">${x.title}</div>
+                <div style="color: var(--ink-500); font-size: 12px;">${DL.getArtist(x.artist).name} · ${x.likes.toLocaleString()} ❤</div>
+              </div>
+            </a>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('m-like').innerHTML = DL.icon('heart') + ' ' + (liked ? '已喜欢' : '喜欢');
+      document.getElementById('m-bm').innerHTML = DL.icon('bookmark') + ' ' + (bookmarked ? '已收藏' : '收藏');
+      document.getElementById('m-like').addEventListener('click', () => {
+        const liked2 = DL.user.toggleLike(a.id);
+        DL.toast(liked2 ? '已加入喜欢' : '已取消喜欢', liked2 ? 'pass' : 'warn');
+        openModal(a.id);
+      });
+      document.getElementById('m-bm').addEventListener('click', () => {
+        const bm2 = DL.user.toggleBookmark(a.id);
+        DL.toast(bm2 ? '已收入收藏夹' : '已移出收藏夹', bm2 ? 'pass' : 'warn');
+        openModal(a.id);
+      });
+      document.getElementById('modal').classList.add('open');
+    }
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('modal').classList.remove('open');
+    });
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+    });
+
+    render();
+  </script>
+</body>
+</html>

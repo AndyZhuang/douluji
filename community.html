@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>江湖茶馆 · 豆绿集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <style>
+    .forum-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr 320px;
+      gap: 24px;
+    }
+    @media (max-width: 1024px) { .forum-grid { grid-template-columns: 1fr; } }
+
+    .topic-list { display: flex; flex-direction: column; gap: 1px; background: var(--paper-300); border-radius: 14px; overflow: hidden; }
+    .topic-item {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--paper-50);
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+    .topic-item:hover { background: var(--paper-100); }
+    .topic-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--bean-green-200); color: var(--bean-green-700); display: grid; place-items: center; font-weight: 600; font-family: var(--font-serif-cn); flex-shrink: 0; }
+    .topic-title { font-family: var(--font-serif-cn); font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .topic-meta { font-size: 12px; color: var(--ink-500); display: flex; gap: 12px; }
+    .topic-meta strong { color: var(--ink-700); }
+    .topic-tag { font-size: 10px; padding: 2px 8px; background: var(--paper-200); color: var(--ink-600); border-radius: 999px; }
+
+    .pin-row { background: linear-gradient(90deg, var(--bean-green-50), var(--paper-50)); border-left: 3px solid var(--bean-green-500); }
+
+    .side-card { padding: 20px; background: var(--paper-50); border: 1px solid var(--paper-300); border-radius: 14px; margin-bottom: 20px; }
+    .side-card h4 { font-size: 14px; margin-bottom: 12px; }
+    .side-card ul { list-style: none; padding: 0; margin: 0; }
+    .side-card li { padding: 8px 0; border-bottom: 1px dashed var(--paper-300); font-size: 13px; }
+    .side-card li:last-child { border-bottom: 0; }
+    .side-card a { color: var(--ink-700); display: block; }
+    .side-card a:hover { color: var(--bean-green-700); }
+
+    .channel-list { display: flex; flex-direction: column; gap: 2px; }
+    .channel-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; color: var(--ink-600); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .channel-item:hover { background: var(--bean-green-50); color: var(--ink-900); }
+    .channel-item.active { background: var(--bean-green-100); color: var(--bean-green-700); font-weight: 500; }
+    .channel-count { font-size: 11px; color: var(--ink-500); font-family: var(--font-mono); }
+
+    .guideline {
+      padding: 18px 20px;
+      background: linear-gradient(180deg, var(--bean-green-50), var(--paper-50));
+      border: 1px solid var(--bean-green-200);
+      border-radius: 14px;
+    }
+    .guideline h4 { color: var(--bean-green-700); margin-bottom: 12px; font-size: 14px; }
+    .guideline ol { margin: 0; padding-left: 20px; font-size: 13px; color: var(--ink-600); line-height: 1.8; }
+    .guideline ol li::marker { color: var(--bean-green-500); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="topbar"></div>
+
+  <section class="section" style="padding-top: 40px;">
+    <div class="container">
+      <div class="kicker" style="margin-bottom: 12px;">江湖茶馆 · COMMUNITY</div>
+      <h1 style="margin-bottom: 8px;">同好聊天的地方</h1>
+      <p class="lead" style="margin-top: 8px;">约稿、找文、聊设定、答疑问。不刷屏，不引战，安静聊。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 16px;">
+    <div class="container">
+      <div class="forum-grid">
+
+        <!-- 左侧：频道 -->
+        <div>
+          <div class="side-card" style="padding: 16px;">
+            <h4 style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em; color: var(--bean-green-600); margin-bottom: 10px;">CHANNELS · 频道</h4>
+            <div class="channel-list" id="channel-list"></div>
+          </div>
+
+          <div class="side-card" id="events">
+            <h4>📅 近期活动</h4>
+            <ul>
+              <li><strong>豆绿 12 周年</strong><br/><span style="font-size:11px;color:var(--ink-500);">8/8 · 同题画 · 主题"夏末"</span></li>
+              <li><strong>《鹿野·卷一》完结</strong><br/><span style="font-size:11px;color:var(--ink-500);">9/15 · 全站限时打折</span></li>
+              <li><strong>月赛·卷中拾忆</strong><br/><span style="font-size:11px;color:var(--ink-500);">10/1 - 10/31 · 奖金池 ¥3,000</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 中间：话题 -->
+        <div>
+          <div class="flex items-center justify-between" style="margin-bottom: 16px;">
+            <h2 style="font-size: 22px;">最新讨论</h2>
+            <div class="flex gap-2">
+              <button class="btn btn-outline active" data-topic-sort="hot">热度</button>
+              <button class="btn btn-outline" data-topic-sort="new">最新</button>
+              <button class="btn btn-outline" data-topic-sort="unanswered">待回复</button>
+            </div>
+          </div>
+
+          <div class="topic-list" id="topic-list"></div>
+        </div>
+
+        <!-- 右侧：公告 / 公约 -->
+        <div>
+          <div class="side-card" style="background: linear-gradient(180deg, var(--ink-900), var(--ink-800)); color: var(--paper-200); border-color: var(--ink-700);">
+            <h4 style="color: var(--paper-100);">📣 站长公告</h4>
+            <p style="font-size: 13px; line-height: 1.65; color: var(--ink-300);">园子正式开张 30 天啦~ 感谢前 1000 位投过稿的同好。
+            第 1001 位投稿会得到官方盖章的"豆绿集开园纪念"小红印。</p>
+            <div style="margin-top: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--bean-green-300);">2026-07-30</div>
+          </div>
+
+          <div class="side-card">
+            <h4>🔥 本周热帖</h4>
+            <ul>
+              <li><a href="#">关于"豆绿灵"的数量上限</a><br/><span style="font-size:11px;color:var(--ink-500);">32 回复 · 鹿野先生</span></li>
+              <li><a href="#">约稿：想要一张冬日卷中</a><br/><span style="font-size:11px;color:var(--ink-500);">12 回复 · 豆绿小匠</span></li>
+              <li><a href="#">求一个 4K 的鹿野头像</a><br/><span style="font-size:11px;color:var(--ink-500);">8 回复 · 朱砂笔</span></li>
+              <li><a href="#">《卷一》25 话彩蛋解析</a><br/><span style="font-size:11px;color:var(--ink-500);">41 回复 · 砖瓦生</span></li>
+            </ul>
+          </div>
+
+          <div class="guideline" id="guideline">
+            <h4>📜 社区公约（5 条）</h4>
+            <ol>
+              <li>原创 / 已获授权。搬运请注明出处。</li>
+              <li>不刷屏、不引战、不挂人。吵架请出门左转。</li>
+              <li>商业导流请走"约稿"频道，并明确收费。</li>
+              <li>AI 作品请如实标注，AI 与手绘分区展示。</li>
+              <li>尊重原作。鹿野的官方设定里没写的，欢迎在"脑洞"频道二设。</li>
+            </ol>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div id="footer"></div>
+
+  <script src="assets/js/site.js"></script>
+  <script>
+    document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = DL.icon(el.dataset.icon));
+    DL.mountChrome();
+
+    const channels = [
+      { id: 'all',     name: '# 全部',     count: 412 },
+      { id: 'general', name: '# 闲聊',     count: 142 },
+      { id: 'art',     name: '# 约稿互绘', count: 89 },
+      { id: 'plot',    name: '# 剧情设定', count: 67 },
+      { id: 'fandom',  name: '# 脑洞二设', count: 54 },
+      { id: 'meta',    name: '# 站务反馈', count: 32 },
+      { id: 'novel',   name: '# 同人文',   count: 28 },
+    ];
+    document.getElementById('channel-list').innerHTML = channels.map(c => `
+      <div class="channel-item ${c.id === 'all' ? 'active' : ''}" data-channel="${c.id}">
+        <span>${c.name}</span>
+        <span class="channel-count">${c.count}</span>
+      </div>
+    `).join('');
+
+    const topics = [
+      { pin: true,  author: 'a1', title: '【置顶】投稿公约与 AI 标识规则 v1.2', tag: '站务',  replies: 124, views: '3.2k', time: '3 天前' },
+      { pin: true,  author: 'a4', title: '【置顶】《鹿野·卷一》连载大纲与时间线梳理', tag: '剧情',  replies: 89,  views: '1.8k', time: '5 天前' },
+      { author: 'a2', title: '关于"豆绿灵"的数量上限设定，求解', tag: '设定', replies: 32, views: '567', time: '12 分钟前' },
+      { author: 'a5', title: '约稿互绘：想要一张冬日卷中场景', tag: '约稿', replies: 18, views: '412', time: '1 小时前' },
+      { author: 'a6', title: '《灵气测绘》研究笔记 · 第三期', tag: '考据', replies: 24, views: '1.1k', time: '3 小时前' },
+      { author: 'a3', title: '求一个 4K 的鹿野头像，最好古风', tag: '约稿', replies: 8,  views: '156', time: '5 小时前' },
+      { author: 'a7', title: '猫与小黑：Q 版小剧场 #3', tag: '脑洞',  replies: 47, views: '892', time: '昨天 22:14' },
+      { author: 'a8', title: '《卷一》25 话彩蛋解析，附时间轴', tag: '剧情', replies: 41, views: '728', time: '昨天 19:30' },
+      { author: 'a1', title: '想开一个"鹿野的茶"咖啡馆二设连载', tag: '脑洞',  replies: 15, views: '342', time: '昨天 16:00' },
+      { author: 'a4', title: '现代分店线：菜单设计求助', tag: '脑洞',  replies: 6, views: '98',  time: '前天 21:00' },
+    ];
+
+    function renderTopics() {
+      const list = document.getElementById('topic-list');
+      list.innerHTML = topics.map(t => {
+        const ar = DL.getArtist(t.author);
+        return `
+          <div class="topic-item ${t.pin ? 'pin-row' : ''}">
+            <div class="topic-avatar">${ar.name[0]}</div>
+            <div>
+              <div class="topic-title">${t.title}</div>
+              <div class="topic-meta">
+                <span><strong>${ar.name}</strong></span>
+                <span>${ar.handle}</span>
+                <span>· ${t.time}</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="topic-tag">${t.tag}</span>
+              <div style="font-size:11px;color:var(--ink-500);margin-top:4px;font-family:var(--font-mono);">💬 ${t.replies} · 👁 ${t.views}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    renderTopics();
+
+    document.querySelectorAll('.channel-item').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.channel-item').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

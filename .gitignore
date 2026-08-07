@@ -1,0 +1,23 @@
+# —— 旧版本/参考素材（不进入仓库） ——
+# 旧版生成的备份图（每次合成都迁移到 res/_old_artworks_*/）
+res/_old_artworks_*/
+# 官方剧照参考图（避免版权问题，且体积大）
+res/luye_real/
+
+# —— 工具产物（已转 jpg 的 png 不入仓） ——
+*.png
+__pycache__/
+*.pyc
+
+# —— 系统/编辑器 ——
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# —— 本地/敏感（不要上传） ——
+.env
+.env.local
+*.local

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>豆绿集 · 鹿野迷的园子 · 罗小黑战记 同人站</title>
+  <meta name="description" content="豆绿集是面向《罗小黑战记》鹿野粉丝的同人创作园地，汇集同人画作、条漫、AI 辅助审核，让每一次心动都收进豆绿的集子里。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%237A8D55' d='M12 3c-3 0-5 2-5 4.5 0 1.5.5 2.5 1 3.2-.5.3-1 .8-1 1.6 0 1 .5 1.7 1.2 2.1-.2.4-.3.8-.3 1.3 0 2 1.8 3.6 4.1 3.6s4.1-1.6 4.1-3.6c0-.5-.1-.9-.3-1.3.7-.4 1.2-1.1 1.2-2.1 0-.8-.5-1.3-1-1.6.5-.7 1-1.7 1-3.2C17 5 15 3 12 3z'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="topbar"></div>
+
+  <!-- ====================== HERO ====================== -->
+  <section class="hero bg-brick" style="padding: 64px 0 56px; position: relative; overflow: hidden;">
+    <div class="container" style="position: relative; z-index: 1;">
+      <div style="display: grid; grid-template-columns: 1fr; gap: 48px; align-items: center;">
+        <div>
+          <div class="kicker" style="margin-bottom: 18px;">鹿野迷的园子 · EST. 2026</div>
+          <h1 style="font-size: 48px; line-height: 1.15; margin-bottom: 20px; font-weight: 700;">
+            把<span style="color: var(--bean-green-600); font-style: italic; font-family: var(--font-display);">鹿野</span>的每一次心动<br/>
+            装进<span style="position: relative; display: inline-block;">
+              <span style="color: var(--cinnabar-500);">豆绿</span>
+              <svg viewBox="0 0 200 12" style="position:absolute; left:-4px; right:-4px; bottom:-2px; width: calc(100% + 8px); height: 12px;" preserveAspectRatio="none"><path d="M2 8 Q 50 2 100 7 T 198 5" fill="none" stroke="#C8553D" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </span>的集子里。
+          </h1>
+          <p class="lead" style="margin-bottom: 32px; font-size: 17px;">
+            一个安静的同人创作园地。卷轴、砖墙、豆绿小灵、和你画的鹿野——
+            我们建了一座园子，让同好彼此看见。
+          </p>
+          <div class="flex gap-3" style="flex-wrap: wrap;">
+            <a href="create.html" class="btn btn-primary" style="padding: 14px 26px; font-size: 15px;">
+              <span data-icon="upload"></span> 投稿我的鹿野
+            </a>
+            <a href="gallery.html" class="btn btn-outline" style="padding: 14px 26px; font-size: 15px;">
+              <span data-icon="palette"></span> 逛逛同人画廊
+            </a>
+            <a href="character.html" class="btn btn-ghost" style="padding: 14px 18px; font-size: 15px;">
+              先认识鹿野 <span data-icon="arrow-right"></span>
+            </a>
+          </div>
+
+          <div style="margin-top: 40px; display: flex; gap: 32px; flex-wrap: wrap;">
+            <div>
+              <div class="kicker">画作</div>
+              <div style="font-family: var(--font-display); font-size: 28px; color: var(--ink-900); margin-top: 4px;">2,481</div>
+            </div>
+            <div>
+              <div class="kicker">连载</div>
+              <div style="font-family: var(--font-display); font-size: 28px; color: var(--ink-900); margin-top: 4px;">63</div>
+            </div>
+            <div>
+              <div class="kicker">同好</div>
+              <div style="font-family: var(--font-display); font-size: 28px; color: var(--ink-900); margin-top: 4px;">1,184</div>
+            </div>
+            <div>
+              <div class="kicker">今日新作</div>
+              <div style="font-family: var(--font-display); font-size: 28px; color: var(--bean-green-600); margin-top: 4px;">+27</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：鹿野主角卡 -->
+        <div style="position: relative;">
+          <div class="card" style="padding: 0; background: linear-gradient(180deg, var(--paper-100), var(--paper-200)); aspect-ratio: 4/5; max-width: 420px; margin: 0 auto; box-shadow: var(--shadow-3);">
+            <div style="position: absolute; top: 16px; right: 16px; z-index: 2;">
+              <div class="seal" style="width: 48px; height: 48px; font-size: 13px;">鹿野</div>
+            </div>
+            <div id="hero-art" style="height: 100%;"></div>
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 24px; background: linear-gradient(180deg, transparent, rgba(31,26,20,0.6)); color: var(--paper-100);">
+              <div class="kicker" style="color: var(--bean-green-200); margin-bottom: 6px;">本周精选</div>
+              <div style="font-family: var(--font-serif-cn); font-size: 22px; font-weight: 600; line-height: 1.3;">卷中鹿野</div>
+              <div style="font-size: 12px; opacity: 0.85; margin-top: 4px;">by 鹿鸣野 · 卷轴 / 静物 / 豆绿灵气</div>
+            </div>
+          </div>
+          <!-- 漂浮豆绿灵 -->
+          <div class="bean-spirit" style="top: -10px; left: 20px; animation-delay: 0s;">${bean}</div>
+          <div class="bean-spirit" style="bottom: 30px; right: -8px; animation-delay: 1.5s;">${bean}</div>
+          <div class="bean-spirit" style="top: 50%; left: -14px; animation-delay: 3s; width: 22px; height: 22px;">${bean}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 背景豆绿灵 -->
+    <div class="bean-spirit" style="position: absolute; top: 80px; right: 10%; width: 22px; height: 22px; opacity: 0.4; animation-delay: 2s;">${bean}</div>
+    <div class="bean-spirit" style="position: absolute; bottom: 60px; left: 8%; width: 26px; height: 26px; opacity: 0.3; animation-delay: 4s;">${bean}</div>
+  </section>
+
+  <!-- ====================== 借鉴了什么 ====================== -->
+  <section class="section" style="padding-top: 32px; padding-bottom: 32px;">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <div class="kicker" style="margin-bottom: 12px;">形式借鉴</div>
+        <h2 style="font-size: 22px; color: var(--ink-600); font-weight: 500;">把全球同人站的巧思，揉成一座属于鹿野的小园子</h2>
+      </div>
+      <div class="grid grid-4" style="max-width: 1080px; margin: 0 auto;">
+        <div class="card card-pad text-center" style="padding: 20px 16px;">
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--bean-green-600); margin-bottom: 6px;">FROM</div>
+          <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 16px; margin-bottom: 8px;">Pixiv</div>
+          <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">多标签 / 收藏夹 / 日周月榜单</div>
+        </div>
+        <div class="card card-pad text-center" style="padding: 20px 16px;">
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--bean-green-600); margin-bottom: 6px;">FROM</div>
+          <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 16px; margin-bottom: 8px;">Lofter</div>
+          <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">连载合集 / 圈层标签 / 创作认证</div>
+        </div>
+        <div class="card card-pad text-center" style="padding: 20px 16px;">
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--bean-green-600); margin-bottom: 6px;">FROM</div>
+          <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 16px; margin-bottom: 8px;">deviantArt</div>
+          <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">每日精选 / 策展 / 收藏分类</div>
+        </div>
+        <div class="card card-pad text-center" style="padding: 20px 16px;">
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--bean-green-600); margin-bottom: 6px;">FROM</div>
+          <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 16px; margin-bottom: 8px;">工业审核</div>
+          <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">三层检测 / 分类器优先 / 人工复审</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== 精选作品 (Featured) ====================== -->
+  <section class="section" style="padding-top: 24px;">
+    <div class="container">
+      <div class="flex items-end justify-between" style="margin-bottom: 28px; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <div class="kicker" style="margin-bottom: 8px;">本周精选 · 7 件</div>
+          <h2>园子里的好物</h2>
+          <p class="lead" style="margin-top: 8px; font-size: 14px;">编辑小分队从这一周的投稿里挑出来的 7 件，安静的好东西。</p>
+        </div>
+        <a href="gallery.html" class="btn btn-outline">看更多 <span data-icon="arrow-right"></span></a>
+      </div>
+      <div id="featured-grid" class="grid" style="grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; min-height: 480px;">
+        <!-- JS injects cards -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== 三大功能 (Pillars) ====================== -->
+  <section class="section bg-paper" style="padding: 72px 0;">
+    <div class="container">
+      <div class="text-center" style="margin-bottom: 40px;">
+        <div class="kicker" style="margin-bottom: 12px;">三件事 · 我们做得认真</div>
+        <h2>让创作、分享、把关都顺手</h2>
+      </div>
+      <div class="grid grid-3" style="gap: 24px;">
+        <div class="card card-pad" style="padding: 28px;">
+          <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--bean-green-100); color: var(--bean-green-700); display: grid; place-items: center; margin-bottom: 18px;">
+            <span data-icon="palette" size="22"></span>
+          </div>
+          <h3 style="margin-bottom: 10px;">同人画作 · 同人漫画</h3>
+          <p style="color: var(--ink-600); font-size: 14px; line-height: 1.65;">
+            单图、长卷、条漫连载都欢迎。瀑布流浏览、标签筛选、收藏夹分类，
+            把喜欢的鹿野按你的方式整理。
+          </p>
+          <a href="gallery.html" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--bean-green-700); font-size: 13px; font-weight: 500;">去画廊 <span data-icon="arrow-right"></span></a>
+        </div>
+        <div class="card card-pad" style="padding: 28px; background: linear-gradient(180deg, var(--paper-50), var(--paper-100));">
+          <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--bean-green-500); color: var(--paper-50); display: grid; place-items: center; margin-bottom: 18px;">
+            <span data-icon="shield" size="22"></span>
+          </div>
+          <h3 style="margin-bottom: 10px;">AI 自动审核 · 三态判定</h3>
+          <p style="color: var(--ink-600); font-size: 14px; line-height: 1.65;">
+            文字、图像、文件三层检测 + 分类器优先策略。判定为<strong style="color: var(--state-pass);">通过</strong>、
+            <strong style="color: var(--state-warn);">需复审</strong>、<strong style="color: var(--state-deny);">拒绝</strong>，
+            每一条都给出可解释的理由。
+          </p>
+          <a href="create.html" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--bean-green-700); font-size: 13px; font-weight: 500;">试一次投稿 <span data-icon="arrow-right"></span></a>
+        </div>
+        <div class="card card-pad" style="padding: 28px;">
+          <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--paper-300); color: var(--ink-700); display: grid; place-items: center; margin-bottom: 18px;">
+            <span data-icon="message-circle" size="22"></span>
+          </div>
+          <h3 style="margin-bottom: 10px;">江湖茶馆 · 同好圈层</h3>
+          <p style="color: var(--ink-600); font-size: 14px; line-height: 1.65;">
+            讨论设定、约稿互绘、求翻译、找文、看连载更新。安静的氛围，
+            不刷屏、不引战，"园子"就该是园子的样子。
+          </p>
+          <a href="community.html" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--bean-green-700); font-size: 13px; font-weight: 500;">进茶馆 <span data-icon="arrow-right"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== 角色快看 + 漫画双栏 ====================== -->
+  <section class="section">
+    <div class="container">
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 36px; align-items: stretch;">
+        <!-- 角色快看 -->
+        <div class="card" style="padding: 32px; display: flex; flex-direction: column; background: linear-gradient(140deg, var(--paper-50), var(--paper-100));">
+          <div class="kicker" style="margin-bottom: 12px;">认识鹿野</div>
+          <h2 style="margin-bottom: 8px;">一个把世界读进卷轴里的古灵</h2>
+          <p style="color: var(--ink-600); font-size: 14px; line-height: 1.7; margin-bottom: 20px;" id="char-shortbio"></p>
+          <div class="tag-row" style="margin-bottom: 24px;" id="char-tags"></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto;">
+            <div style="padding: 14px 16px; background: var(--paper-50); border-radius: 10px; border: 1px solid var(--paper-300);">
+              <div class="kicker" style="margin-bottom: 4px;">所属</div>
+              <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 14px;">罗小黑战记</div>
+            </div>
+            <div style="padding: 14px 16px; background: var(--paper-50); border-radius: 10px; border: 1px solid var(--paper-300);">
+              <div class="kicker" style="margin-bottom: 4px;">属性</div>
+              <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 14px;">灵 · 治愈</div>
+            </div>
+            <div style="padding: 14px 16px; background: var(--paper-50); border-radius: 10px; border: 1px solid var(--paper-300);">
+              <div class="kicker" style="margin-bottom: 4px;">标志</div>
+              <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 14px;">豆绿灵气</div>
+            </div>
+            <div style="padding: 14px 16px; background: var(--paper-50); border-radius: 10px; border: 1px solid var(--paper-300);">
+              <div class="kicker" style="margin-bottom: 4px;">同人作品</div>
+              <div style="font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--bean-green-600);">2,544</div>
+            </div>
+          </div>
+          <a href="character.html" class="btn btn-ink" style="margin-top: 24px; align-self: flex-start; padding: 12px 22px;">
+            翻阅鹿野小传 <span data-icon="arrow-right"></span>
+          </a>
+        </div>
+
+        <!-- 漫画连载 -->
+        <div>
+          <div class="flex items-end justify-between" style="margin-bottom: 20px;">
+            <div>
+              <div class="kicker" style="margin-bottom: 8px;">连载速览</div>
+              <h2>这一周有人在画的故事</h2>
+            </div>
+            <a href="comics.html" style="color: var(--ink-600); font-size: 13px;">全部 <span data-icon="arrow-right"></span></a>
+          </div>
+          <div class="stack" id="comic-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== 社区动态 + 排行榜 ====================== -->
+  <section class="section bg-paper" style="padding: 72px 0;">
+    <div class="container">
+      <div class="grid" style="grid-template-columns: 1.4fr 1fr; gap: 36px;">
+        <!-- 动态 -->
+        <div>
+          <div class="kicker" style="margin-bottom: 12px;">园子里正在发生</div>
+          <h2 style="margin-bottom: 24px;">江湖茶馆 · 实时</h2>
+          <div class="stack-tight" id="feed-list" style="background: var(--paper-50); border: 1px solid var(--paper-300); border-radius: 14px; padding: 8px 20px;"></div>
+        </div>
+        <!-- 排行榜 -->
+        <div>
+          <div class="kicker" style="margin-bottom: 12px;">本周热榜</div>
+          <h2 style="margin-bottom: 24px;">最受欢迎的 8 件</h2>
+          <div class="card" style="padding: 8px;">
+            <ol id="rank-list" style="list-style: none; counter-reset: rank; margin: 0; padding: 0;"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== 行动召唤 ====================== -->
+  <section class="section" style="padding: 72px 0;">
+    <div class="container">
+      <div class="card" style="padding: 48px 32px; text-align: center; background: linear-gradient(180deg, var(--bean-green-500), var(--bean-green-600)); color: var(--paper-50); position: relative; overflow: hidden;">
+        <div class="bean-spirit" style="top: 16px; left: 12%;">${bean}</div>
+        <div class="bean-spirit" style="bottom: 24px; right: 14%; animation-delay: 2s;">${bean}</div>
+        <div class="bean-spirit" style="top: 50%; right: 6%; animation-delay: 4s;">${bean}</div>
+        <div class="kicker" style="color: var(--bean-green-200); margin-bottom: 14px;">园子才开 · 等你来添</div>
+        <h2 style="color: var(--paper-50); font-size: 30px; line-height: 1.3; margin-bottom: 16px;">
+          你画的鹿野，<br/>会是下一张首页吗？
+        </h2>
+        <p style="max-width: 50ch; margin: 0 auto 28px; color: rgba(251,247,236,0.85); font-size: 15px;">
+          上传一张画或一段条漫，30 秒出审核结果。被选入精选就能站上首页。
+        </p>
+        <a href="create.html" class="btn" style="background: var(--paper-50); color: var(--bean-green-700); padding: 14px 28px; font-size: 15px; font-weight: 600; box-shadow: 0 4px 14px rgba(31,26,20,0.2);">
+          <span data-icon="upload"></span> 投个稿试试
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer"></div>
+
+  <script src="assets/js/site.js"></script>
+  <script>
+    // 用模板字符串把 SVG 注入 ${bean} 占位（仅本页）
+    document.querySelectorAll('.bean-spirit').forEach(el => {
+      el.innerHTML = DL.icon('bean');
+    });
+    document.querySelectorAll('[data-icon]').forEach(el => {
+      el.innerHTML = DL.icon(el.dataset.icon);
+    });
+
+    DL.mountChrome();
+
+    // ---------- 注入 hero 主角卡（用真实图）----------
+    document.getElementById('hero-art').innerHTML = DL.mockArtworkSVG(
+      { id: 'hero-art', image: 'luye_09.jpg', title: '雨桥行' }
+    );
+
+    // ---------- 精选作品网格 ----------
+    const featured = ['w8', 'w12', 'w4', 'w1', 'w6', 'w14', 'w11'];
+    const featuredGrid = document.getElementById('featured-grid');
+    featuredGrid.innerHTML = featured.map((id, i) => {
+      const a = DL.getArtwork(id);
+      const ar = DL.getArtist(a.artist);
+      // 第一个是大卡
+      if (i === 0) {
+        return `
+          <a href="gallery.html#${id}" class="card" style="grid-row: span 2; display: block; padding: 0; overflow: hidden; position: relative; min-height: 480px;">
+            <div style="position: absolute; inset: 0; opacity: 0.9;">${DL.mockArtworkSVG(a, DL.getPalette(id))}</div>
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 24px; background: linear-gradient(180deg, transparent, rgba(31,26,20,0.7)); color: var(--paper-50);">
+              <div class="kicker" style="color: var(--bean-green-200); margin-bottom: 6px;">#${i+1} · 编辑精选</div>
+              <div style="font-family: var(--font-serif-cn); font-size: 24px; font-weight: 600; margin-bottom: 6px;">${a.title}</div>
+              <div style="font-size: 13px; opacity: 0.9;">by ${ar.name} · ${a.likes.toLocaleString()} ❤</div>
+            </div>
+          </a>
+        `;
+      }
+      return `
+        <a href="gallery.html#${id}" class="card" style="padding: 0; display: block; overflow: hidden; position: relative; min-height: 230px;">
+          <div style="position: absolute; inset: 0;">${DL.mockArtworkSVG(a, DL.getPalette(id))}</div>
+          <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 16px; background: linear-gradient(180deg, transparent, rgba(31,26,20,0.65)); color: var(--paper-50);">
+            <div style="font-family: var(--font-serif-cn); font-size: 14px; font-weight: 600;">${a.title}</div>
+            <div style="font-size: 11px; opacity: 0.8; margin-top: 2px;">${ar.name} · ${a.likes.toLocaleString()} ❤</div>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+    // ---------- 角色快看 ----------
+    const ch = DL.MOCK_CHARACTER;
+    document.getElementById('char-shortbio').textContent = ch.shortBio;
+    document.getElementById('char-tags').innerHTML = ch.tags.map(t => `<span class="tag">#${t}</span>`).join('');
+
+    // ---------- 漫画列表 ----------
+    const comicList = document.getElementById('comic-list');
+    comicList.innerHTML = DL.MOCK_COMICS.slice(0, 3).map(c => {
+      const ar = DL.getArtist(c.artist);
+      const cover = DL.mockComicPanelSVG({ id: c.id }, 0, c.pages, DL.getPalette(c.id));
+      return `
+        <a href="comics.html#${c.id}" class="card" style="display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 12px; align-items: center;">
+          <div style="height: 130px; border-radius: 8px; overflow: hidden; background: var(--paper-200);">${cover}</div>
+          <div>
+            <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 16px; margin-bottom: 4px;">${c.title}</div>
+            <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 6px;">by ${ar.name} · ${c.pages} 页 · ${c.likes.toLocaleString()} ❤</div>
+            <div style="font-size: 13px; color: var(--ink-600); line-height: 1.5; margin-bottom: 8px;">${c.summary}</div>
+            <div class="tag-row">${c.tags.slice(0,3).map(t => `<span class="tag tag-mute">${t}</span>`).join('')}</div>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+    // ---------- 动态 ----------
+    const feed = document.getElementById('feed-list');
+    feed.innerHTML = DL.MOCK_FEED.map(f => {
+      const who = DL.getArtist(f.who);
+      const isArt = f.kind === 'art' || f.kind === 'comic';
+      let target = '';
+      if (f.kind === 'art') { const a = DL.getArtwork(f.target); target = `<strong>《${a.title}》</strong>`; }
+      else if (f.kind === 'comic') { const c = DL.getComic(f.target); target = `<strong>《${c.title}》</strong>`; }
+      else if (f.kind === 'col') { target = `<strong>《${f.target}》</strong>`; }
+      else if (f.kind === 'comment') { const a = DL.getArtwork(f.target); target = `<strong>《${a.title}》</strong>`; }
+      return `
+        <div style="padding: 12px 0; border-bottom: 1px dashed var(--paper-300); display: flex; gap: 12px; align-items: flex-start;">
+          <div class="avatar avatar-sm">${who.name[0]}</div>
+          <div style="flex: 1; font-size: 14px; line-height: 1.5;">
+            <div><strong style="color: var(--ink-900);">${who.name}</strong> <span style="color: var(--ink-500);">${f.what}</span> ${target}</div>
+            ${f.meta ? `<div style="font-size: 12px; color: var(--ink-500); margin-top: 4px;">${f.meta}</div>` : ''}
+          </div>
+          <div style="font-size: 11px; color: var(--ink-400); white-space: nowrap;">${f.time}</div>
+        </div>
+      `;
+    }).join('');
+
+    // ---------- 排行榜 ----------
+    const rankList = document.getElementById('rank-list');
+    rankList.innerHTML = DL.MOCK_RANK.weekly.map((id, i) => {
+      const a = DL.getArtwork(id);
+      const ar = DL.getArtist(a.artist);
+      return `
+        <li style="counter-increment: rank; padding: 12px 16px; display: grid; grid-template-columns: 32px 56px 1fr auto; gap: 12px; align-items: center; border-bottom: 1px dashed var(--paper-300);">
+          <span style="font-family: var(--font-display); font-size: 22px; color: ${i < 3 ? 'var(--bean-green-600)' : 'var(--ink-400)'}; font-weight: 600;">${i+1}</span>
+          <div style="width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--paper-200);">${DL.mockArtworkSVG(a, DL.getPalette(id))}</div>
+          <div>
+            <div style="font-family: var(--font-serif-cn); font-weight: 600; font-size: 14px;">${a.title}</div>
+            <div style="font-size: 11px; color: var(--ink-500); margin-top: 2px;">by ${ar.name}</div>
+          </div>
+          <div style="font-size: 12px; color: var(--cinnabar-500); font-weight: 600; font-family: var(--font-mono);">${a.likes.toLocaleString()}</div>
+        </li>
+      `;
+    }).join('');
+  </script>
+</body>
+</html>

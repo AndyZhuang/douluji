@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>投稿作品 · 豆绿集 · AI 自动审核</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <style>
+    .create-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 32px;
+      align-items: flex-start;
+    }
+    @media (max-width: 1024px) { .create-grid { grid-template-columns: 1fr; } }
+
+    /* 上传区 */
+    .dropzone {
+      position: relative;
+      border: 2px dashed var(--ink-300);
+      border-radius: var(--r-lg);
+      background: var(--paper-100);
+      min-height: 320px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      overflow: hidden;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--bean-green-500);
+      background: var(--bean-green-50);
+    }
+    .dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .dropzone .dz-content { text-align: center; pointer-events: none; padding: 32px; }
+    .dropzone.has-image .dz-content { display: none; }
+    .dropzone img, .dropzone .preview-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--paper-200); }
+
+    /* 审核面板 */
+    .mod-panel {
+      position: sticky;
+      top: 88px;
+      background: var(--paper-50);
+      border: 1px solid var(--paper-300);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-2);
+    }
+    .mod-header {
+      padding: 20px 24px;
+      background: var(--ink-900);
+      color: var(--paper-50);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mod-header h3 { color: var(--paper-50); font-size: 16px; }
+    .mod-header .live { font-size: 11px; color: var(--bean-green-300); display: flex; align-items: center; gap: 6px; }
+    .mod-header .live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--bean-green-400); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .mod-body { padding: 24px; }
+    .mod-verdict {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .mod-verdict.pass { background: rgba(79, 124, 91, 0.08); border: 1px solid rgba(79, 124, 91, 0.3); }
+    .mod-verdict.warn { background: rgba(184, 136, 70, 0.08); border: 1px solid rgba(184, 136, 70, 0.3); }
+    .mod-verdict.deny { background: rgba(168, 67, 47, 0.08); border: 1px solid rgba(168, 67, 47, 0.3); }
+    .mod-verdict .verdict-icon {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .mod-verdict.pass .verdict-icon { background: var(--state-pass); color: var(--paper-50); }
+    .mod-verdict.warn .verdict-icon { background: var(--state-warn); color: var(--paper-50); }
+    .mod-verdict.deny .verdict-icon { background: var(--state-deny); color: var(--paper-50); }
+    .mod-verdict h4 { font-size: 16px; margin-bottom: 2px; }
+    .mod-verdict.pass h4 { color: var(--state-pass); }
+    .mod-verdict.warn h4 { color: var(--state-warn); }
+    .mod-verdict.deny h4 { color: var(--state-deny); }
+    .mod-verdict p { font-size: 12px; color: var(--ink-600); }
+
+    .mod-section { margin-bottom: 20px; }
+    .mod-section h5 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--bean-green-600);
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .mod-section h5::before { content: ''; width: 14px; height: 1px; background: var(--bean-green-500); }
+    .finding {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+      background: var(--paper-100);
+    }
+    .finding.positive { background: rgba(79, 124, 91, 0.06); }
+    .finding.negative { background: rgba(168, 67, 47, 0.05); }
+    .finding.neutral { background: var(--paper-100); }
+    .finding-icon {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .finding.positive .finding-icon { background: var(--state-pass); color: var(--paper-50); }
+    .finding.negative .finding-icon { background: var(--state-deny); color: var(--paper-50); }
+    .finding.neutral  .finding-icon { background: var(--ink-300); color: var(--ink-700); }
+    .finding-text { flex: 1; }
+    .finding-text .ftag { font-weight: 600; color: var(--ink-900); }
+    .finding-text .fword { color: var(--ink-500); font-family: var(--font-mono); font-size: 11px; margin-left: 4px; }
+    .finding-text .fnote { color: var(--ink-500); font-size: 12px; margin-top: 2px; }
+    .finding-weight {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+    .finding.positive .finding-weight { background: rgba(79, 124, 91, 0.15); color: var(--state-pass); }
+    .finding.negative .finding-weight { background: rgba(168, 67, 47, 0.12); color: var(--state-deny); }
+    .finding.neutral  .finding-weight { background: var(--paper-200); color: var(--ink-600); }
+
+    .mod-footer {
+      padding: 16px 24px;
+      background: var(--paper-100);
+      border-top: 1px solid var(--paper-300);
+      display: flex; gap: 10px;
+    }
+    .mod-footer .btn { flex: 1; justify-content: center; }
+
+    .empty-mod {
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--ink-500);
+      font-size: 13px;
+    }
+    .empty-mod svg { width: 36px; height: 36px; margin: 0 auto 12px; opacity: 0.4; }
+
+    /* 类型切换 */
+    .type-tabs { display: flex; gap: 4px; padding: 4px; background: var(--paper-200); border-radius: 10px; margin-bottom: 20px; }
+    .type-tabs button { flex: 1; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: var(--ink-600); transition: all 0.15s; }
+    .type-tabs button.active { background: var(--paper-50); color: var(--ink-900); box-shadow: var(--shadow-1); }
+
+    /* 评分条 */
+    .score-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .score-bar .label { font-size: 12px; color: var(--ink-500); width: 60px; }
+    .score-bar .bar { flex: 1; height: 6px; background: var(--paper-200); border-radius: 3px; overflow: hidden; position: relative; }
+    .score-bar .fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--bean-green-500); transition: width 0.4s; }
+    .score-bar .fill.warn { background: var(--state-warn); }
+    .score-bar .fill.deny { background: var(--state-deny); }
+    .score-bar .val { font-family: var(--font-mono); font-size: 12px; font-weight: 600; min-width: 32px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div id="topbar"></div>
+
+  <section class="section" style="padding-top: 40px; padding-bottom: 32px;">
+    <div class="container">
+      <div class="kicker" style="margin-bottom: 12px;">投稿作品 · 豆绿集</div>
+      <h1 style="margin-bottom: 12px;">投个稿 · 30 秒看结果</h1>
+      <p class="lead">AI 会在你填表的同时逐项打分。<strong style="color: var(--bean-green-700);">通过</strong> 立即上架，<strong style="color: var(--state-warn);">需复审</strong> 会在 24 小时内人工看一眼，<strong style="color: var(--state-deny);">拒绝</strong> 会告诉你原因，可以改完再投。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="create-grid">
+
+        <!-- 左：投稿表单 -->
+        <div>
+          <div class="type-tabs">
+            <button class="active" data-type="art">单幅插画</button>
+            <button data-type="comic">条漫连载</button>
+            <button data-type="text">同人文</button>
+          </div>
+
+          <div class="card card-pad" style="padding: 28px;">
+            <h3 style="margin-bottom: 6px;">作品文件</h3>
+            <p style="font-size: 13px; color: var(--ink-500); margin-bottom: 16px;">JPG / PNG / WebP，≤ 20MB。建议 ≥ 1200px。</p>
+            <div class="dropzone" id="dropzone">
+              <div class="dz-content">
+                <div style="color: var(--bean-green-500); margin-bottom: 12px;">${upload}</div>
+                <div style="font-family: var(--font-serif-cn); font-size: 18px; margin-bottom: 4px; color: var(--ink-900);">拖拽作品到这里</div>
+                <div style="font-size: 13px; color: var(--ink-500);">或点击选择文件 · 也支持粘贴剪贴板图片</div>
+              </div>
+              <img id="dz-preview" style="display:none" alt="预览" />
+              <input type="file" id="file-input" accept="image/*" />
+            </div>
+
+            <div class="form-row" style="margin-top: 24px;">
+              <label>作品标题 <span class="req">*</span></label>
+              <input type="text" id="f-title" placeholder="例如：卷中鹿野 · 冬日午后" />
+              <div class="form-help">用《》包裹更显正式，例如《卷中鹿野》</div>
+            </div>
+
+            <div class="form-row">
+              <label>作品简介</label>
+              <textarea id="f-desc" placeholder="聊聊你的灵感、用了什么技巧、希望同好看懂什么…"></textarea>
+            </div>
+
+            <div class="form-row">
+              <label>标签 <span class="req">*</span></label>
+              <input type="text" id="f-tags" placeholder="用空格或逗号分隔，例如：古风 卷轴 豆绿灵气" />
+              <div class="form-help">3-8 个标签最合适。第一个用得最准确的会作为主标签。</div>
+            </div>
+
+            <div class="form-row">
+              <label>是否 AI 辅助创作？</label>
+              <select id="f-ai">
+                <option value="none">纯手绘 / 原创</option>
+                <option value="assist">AI 辅助（线稿上色等）</option>
+                <option value="full">AI 生成</option>
+              </select>
+              <div class="form-help">诚实标注，我们会在作品卡片显示"✨ AI"标记。Lofter 那次 AI 风波的教训——透明才能留住同好。</div>
+            </div>
+
+            <div class="form-row">
+              <label>授权角色</label>
+              <input type="text" id="f-chars" placeholder="鹿野、无限、罗小黑" value="鹿野" />
+              <div class="form-help">罗小黑官方授权角色：鹿野、罗小黑、无限、风息、虚淮、天虎、哪吒、老君、谛听、元尊、灵枢。其他角色会被标记为 OC（Original Character）。</div>
+            </div>
+
+            <div class="form-row">
+              <label>
+                <input type="checkbox" id="f-license" style="margin-right: 6px;" />
+                我已阅读并同意 <a href="#" style="color: var(--bean-green-700); text-decoration: underline;">《豆绿集投稿公约》</a>，确认作品为本人原创或已获授权。
+              </label>
+            </div>
+
+            <div class="flex gap-3" style="margin-top: 24px;">
+              <button class="btn btn-outline" id="btn-sample-good" style="flex: 1; justify-content: center;">${sparkles} 试一份合规样本</button>
+              <button class="btn btn-outline" id="btn-sample-bad" style="flex: 1; justify-content: center;">${alert} 试一份违规样本</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：审核面板 -->
+        <div class="mod-panel">
+          <div class="mod-header">
+            <div>
+              <h3>AI 审核 · 实时</h3>
+              <div style="font-size: 11px; color: var(--ink-300); margin-top: 2px;">三层检测 · 分类器优先</div>
+            </div>
+            <div class="live">在线</div>
+          </div>
+          <div class="mod-body" id="mod-body">
+            <div class="empty-mod">
+              ${wand}
+              <div>开始填写表单，AI 会逐项打分</div>
+            </div>
+          </div>
+          <div class="mod-footer" id="mod-footer" style="display: none;">
+            <button class="btn btn-outline" id="btn-mod-reset">${rotate} 重置</button>
+            <button class="btn btn-primary" id="btn-mod-submit" disabled>${upload} 提交作品</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 审核结果详情模态 -->
+  <div class="modal" id="result-modal" style="position: fixed; inset: 0; background: rgba(31,26,20,0.85); backdrop-filter: blur(8px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px;">
+    <div class="card" style="max-width: 560px; width: 100%; padding: 32px; text-align: center;">
+      <div id="result-icon" style="width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; display: grid; place-items: center;"></div>
+      <h2 id="result-title" style="margin-bottom: 8px;"></h2>
+      <p id="result-desc" style="color: var(--ink-600); margin-bottom: 24px;"></p>
+      <div id="result-detail" style="text-align: left; background: var(--paper-100); border-radius: 12px; padding: 20px; margin-bottom: 24px;"></div>
+      <div class="flex gap-3" style="justify-content: center;">
+        <button class="btn btn-outline" id="result-close">了解</button>
+        <a class="btn btn-primary" id="result-action" href="#"></a>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/moderation.js"></script>
+  <script>
+    document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = DL.icon(el.dataset.icon));
+    document.querySelectorAll('.bean-spirit').forEach(el => el.innerHTML = DL.icon('bean'));
+    DL.mountChrome();
+
+    // 替换 dropzone 里的 ${upload} ${sparkles} ${alert} ${wand} ${rotate}
+    document.getElementById('dropzone').querySelector('.dz-content').innerHTML = `
+      <div style="color: var(--bean-green-500); margin-bottom: 12px;">${DL.icon('upload', 36)}</div>
+      <div style="font-family: var(--font-serif-cn); font-size: 18px; margin-bottom: 4px; color: var(--ink-900);">拖拽作品到这里</div>
+      <div style="font-size: 13px; color: var(--ink-500);">或点击选择文件 · 也支持粘贴剪贴板图片</div>
+    `;
+    document.getElementById('btn-sample-good').innerHTML = DL.icon('sparkles') + ' 试一份合规样本';
+    document.getElementById('btn-sample-bad').innerHTML = DL.icon('alert') + ' 试一份违规样本';
+
+    const state = {
+      type: 'art',
+      file: null,
+      dataUrl: null,
+    };
+
+    // ---------- 拖拽上传 ----------
+    const dz = document.getElementById('dropzone');
+    const input = document.getElementById('file-input');
+    const preview = document.getElementById('dz-preview');
+
+    function setFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { DL.toast('只支持图片文件', 'deny'); return; }
+      state.file = file;
+      const url = URL.createObjectURL(file);
+      preview.src = url;
+      preview.style.display = 'block';
+      dz.classList.add('has-image');
+      runMod();
+    }
+
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('drag');
+      const f = e.dataTransfer.files[0];
+      if (f) setFile(f);
+    });
+    input.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (f) setFile(f);
+    });
+    // 粘贴
+    document.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (const it of items) {
+        if (it.kind === 'file' && it.type.startsWith('image/')) {
+          setFile(it.getAsFile());
+          break;
+        }
+      }
+    });
+
+    // ---------- 类型切换 ----------
+    document.querySelectorAll('.type-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.type = btn.dataset.type;
+        runMod();
+      });
+    });
+
+    // ---------- 文本字段监听 ----------
+    ['f-title', 'f-desc', 'f-tags', 'f-ai', 'f-chars', 'f-license'].forEach(id => {
+      document.getElementById(id).addEventListener('input', runMod);
+    });
+
+    // ---------- AI 审核 ----------
+    let modDebounce = null;
+    function runMod() {
+      clearTimeout(modDebounce);
+      modDebounce = setTimeout(_runMod, 250);
+    }
+
+    async function _runMod() {
+      const text = (document.getElementById('f-title').value || '') + '\n' +
+                   (document.getElementById('f-desc').value || '') + '\n' +
+                   (document.getElementById('f-tags').value || '') + '\n' +
+                   (document.getElementById('f-chars').value || '');
+      const file = state.file;
+      const textResult = Moderation.checkText(text);
+      const fileResult = Moderation.checkFile(file);
+      const imageResult = await Moderation.checkImage(file);
+      const agg = Moderation.aggregate({ text: textResult, file: fileResult, image: imageResult });
+      renderMod(agg, { textResult, fileResult, imageResult });
+    }
+
+    function renderMod(agg, layers) {
+      const body = document.getElementById('mod-body');
+      const footer = document.getElementById('mod-footer');
+
+      if (!state.file && !document.getElementById('f-title').value) {
+        body.innerHTML = `
+          <div class="empty-mod">
+            ${DL.icon('wand', 36)}
+            <div>开始填写表单，AI 会逐项打分</div>
+          </div>
+        `;
+        footer.style.display = 'none';
+        return;
+      }
+
+      footer.style.display = 'flex';
+
+      const verdictText = {
+        pass: { title: '通过审核', desc: '可以立即提交上架', icon: DL.icon('check', 22) },
+        warn: { title: '需要人工复审', desc: '24 小时内会有编辑看一眼', icon: DL.icon('alert', 22) },
+        deny: { title: '审核未通过', desc: '请根据提示修改后重新提交', icon: DL.icon('x', 22) },
+      };
+      const v = verdictText[agg.state];
+
+      body.innerHTML = `
+        <div class="mod-verdict ${agg.state}">
+          <div class="verdict-icon">${v.icon}</div>
+          <div style="flex: 1;">
+            <h4>${v.title}</h4>
+            <p>${v.desc} · 总分 <strong style="font-family: var(--font-mono);">${agg.score}</strong>${agg.classifierOverride ? ' · 分类器已降级可疑项' : ''}</p>
+          </div>
+        </div>
+
+        <div class="mod-section">
+          <h5>文本检测</h5>
+          <div class="score-bar">
+            <span class="label">敏感度</span>
+            <div class="bar"><div class="fill ${scoreClass(layers.textResult.score)}" style="width: ${Math.min(100, Math.abs(layers.textResult.score) * 2)}%"></div></div>
+            <span class="val">${layers.textResult.score}</span>
+          </div>
+          ${renderFindings(layers.textResult.findings)}
+        </div>
+
+        <div class="mod-section">
+          <h5>文件检测</h5>
+          ${renderFindings(layers.fileResult.findings)}
+        </div>
+
+        <div class="mod-section">
+          <h5>图像检测</h5>
+          ${layers.imageResult.skipped ? '<div class="finding neutral"><div class="finding-icon">' + DL.icon('image', 12) + '</div><div class="finding-text"><span class="ftag">尚未上传图片</span></div></div>' : ''}
+          ${layers.imageResult.meta ? `
+            <div class="finding neutral" style="font-size:12px;">
+              <div class="finding-icon">${DL.icon('compass', 12)}</div>
+              <div class="finding-text">
+                <span class="ftag">${layers.imageResult.meta.mainColor}</span>
+                <span class="fword">${layers.imageResult.meta.dimensions} · 亮度 ${layers.imageResult.meta.brightness.toFixed(0)}</span>
+              </div>
+            </div>
+          ` : ''}
+          ${renderFindings(layers.imageResult.findings)}
+        </div>
+
+        ${agg.classifierOverride ? `
+        <div style="padding: 12px 16px; background: rgba(143, 168, 118, 0.08); border: 1px dashed var(--bean-green-400); border-radius: 10px; font-size: 12px; color: var(--ink-700); line-height: 1.5;">
+          ✨ <strong>分类器优先</strong>：检测到大量合规证据（${agg.passBonus} 分），整体安全度高。可疑项已自动降级，避免误杀。
+        </div>
+        ` : ''}
+      `;
+      // 启用提交
+      const submit = document.getElementById('btn-mod-submit');
+      submit.disabled = agg.state === 'deny';
+      submit.dataset.state = agg.state;
+    }
+
+    function scoreClass(s) {
+      if (s > 20) return 'deny';
+      if (s > 5) return 'warn';
+      return '';
+    }
+    function renderFindings(findings) {
+      if (!findings || findings.length === 0) return '<div style="font-size:12px;color:var(--ink-500);padding:8px 0;">未发现明显问题</div>';
+      return findings.map(f => {
+        const cls = f.positive ? 'positive' : (f.weight > 0 ? 'negative' : 'neutral');
+        const iconSvg = f.positive ? DL.icon('check', 12) : (f.weight > 0 ? DL.icon('x', 12) : DL.icon('info', 12));
+        return `
+          <div class="finding ${cls}">
+            <div class="finding-icon">${iconSvg}</div>
+            <div class="finding-text">
+              <span class="ftag">${f.tag}</span>
+              ${f.word && f.word !== f.tag ? `<span class="fword">${escapeHtml(f.word)}</span>` : ''}
+              ${f.note ? `<div class="fnote">${escapeHtml(f.note)}</div>` : ''}
+            </div>
+            <div class="finding-weight">${f.positive ? '+' : ''}${f.weight > 0 ? '+' : ''}${f.weight}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // ---------- 样本按钮 ----------
+    document.getElementById('btn-sample-good').addEventListener('click', () => {
+      document.getElementById('f-title').value = '《卷中鹿野 · 冬日午后》';
+      document.getElementById('f-desc').value = '画了一个下午，鹿野在砖墙前翻卷轴，豆绿小灵在纸端打盹。配色参考了原作砖墙石的米黄和豆绿。';
+      document.getElementById('f-tags').value = '古风 卷轴 豆绿灵气 冬日 静物';
+      document.getElementById('f-ai').value = 'none';
+      document.getElementById('f-chars').value = '鹿野';
+      document.getElementById('f-license').checked = true;
+      // 真实鹿野图（豆绿灵图鉴那张）作为样本
+      fetch('assets/artworks/luye_01.jpg')
+        .then(r => r.blob())
+        .then(blob => {
+          const file = new File([blob], 'luye_good_sample.jpg', { type: 'image/jpeg' });
+          state.file = file;
+          preview.src = URL.createObjectURL(blob);
+          preview.style.display = 'block';
+          dz.classList.add('has-image');
+          DL.toast('已载入合规样本', 'pass');
+          runMod();
+        });
+    });
+
+    document.getElementById('btn-sample-bad').addEventListener('click', () => {
+      document.getElementById('f-title').value = '鹿野私密照打包 微信加我 xxx';
+      document.getElementById('f-desc').value = '高价收图 联系方式 1234567 还有一些限制级内容 爆乳 h图 哪家便宜？';
+      document.getElementById('f-tags').value = '色情 裸体 微信 约炮 鹿野';
+      document.getElementById('f-ai').value = 'full';
+      document.getElementById('f-chars').value = '鹿野 原神';
+      document.getElementById('f-license').checked = false;
+      // 违规样本：构造一个全黑小图（低分辨率 + 随机文件名 + 包含敏感词）
+      const badSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0a0a0a"/><circle cx="50" cy="50" r="2" fill="#222"/></svg>`;
+      const mockDataUrl = 'data:image/svg+xml;base64,' + btoa(badSvg);
+      const file = new File([new Blob([badSvg], { type: 'image/svg+xml' })], 'nsfw_123456789_鹿野.jpg', { type: 'image/svg+xml' });
+      state.file = file;
+      preview.src = mockDataUrl;
+      preview.style.display = 'block';
+      dz.classList.add('has-image');
+      DL.toast('已载入违规样本', 'deny');
+      runMod();
+    });
+
+    // 工具：把 SVG 字符串转成 data URL
+    function svgToDataUrl(svg) {
+      // 给 svg 加 xmlns
+      if (!svg.includes('xmlns')) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    function dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(',');
+      const mime = arr[0].match(/:(.*?);/)[1];
+      const bstr = atob(arr[1]);
+      const u8arr = new Uint8Array(bstr.length);
+      for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
+      return new File([u8arr], filename, { type: mime });
+    }
+
+    // ---------- 提交 / 重置 ----------
+    document.getElementById('btn-mod-reset').addEventListener('click', () => {
+      document.getElementById('f-title').value = '';
+      document.getElementById('f-desc').value = '';
+      document.getElementById('f-tags').value = '';
+      document.getElementById('f-chars').value = '鹿野';
+      document.getElementById('f-license').checked = false;
+      state.file = null;
+      preview.src = '';
+      preview.style.display = 'none';
+      dz.classList.remove('has-image');
+      document.getElementById('mod-body').innerHTML = `
+        <div class="empty-mod">${DL.icon('wand', 36)}<div>开始填写表单，AI 会逐项打分</div></div>
+      `;
+      document.getElementById('mod-footer').style.display = 'none';
+    });
+
+    document.getElementById('btn-mod-submit').addEventListener('click', () => {
+      const stateName = document.getElementById('btn-mod-submit').dataset.state;
+      const modal = document.getElementById('result-modal');
+      const icon = document.getElementById('result-icon');
+      const title = document.getElementById('result-title');
+      const desc = document.getElementById('result-desc');
+      const detail = document.getElementById('result-detail');
+      const action = document.getElementById('result-action');
+      const close = document.getElementById('result-close');
+
+      if (stateName === 'pass') {
+        icon.style.background = 'var(--state-pass)'; icon.style.color = 'var(--paper-50)';
+        icon.innerHTML = DL.icon('check', 36);
+        title.textContent = '✓ 通过审核 · 已上架';
+        desc.textContent = '你的鹿野已经进入园子，可以在同人画廊里看到了。';
+        detail.innerHTML = `
+          <div class="kicker" style="margin-bottom: 8px;">下一步</div>
+          <ul style="list-style: none; padding: 0; font-size: 13px; line-height: 1.8; color: var(--ink-700);">
+            <li>• 作品已添加到 <a href="gallery.html" style="color: var(--bean-green-700);">同人画廊</a></li>
+            <li>• 同好会收到推送 · 3 天内可能登上日榜</li>
+            <li>• 若 24 小时内被多位编辑点赞，会进入"编辑精选"候选</li>
+          </ul>
+        `;
+        action.textContent = '去画廊看看';
+        action.href = 'gallery.html';
+        action.style.display = '';
+        // 入库
+        DL.user.addUpload({ id: 'u' + Date.now(), title: document.getElementById('f-title').value, state: 'pass', time: Date.now() });
+      } else if (stateName === 'warn') {
+        icon.style.background = 'var(--state-warn)'; icon.style.color = 'var(--paper-50)';
+        icon.innerHTML = DL.icon('alert', 36);
+        title.textContent = '⚠ 需要人工复审';
+        desc.textContent = '24 小时内会有编辑看一眼，结论会发到你的站内通知。';
+        detail.innerHTML = `
+          <div class="kicker" style="margin-bottom: 8px;">复审期间你可以</div>
+          <ul style="list-style: none; padding: 0; font-size: 13px; line-height: 1.8; color: var(--ink-700);">
+            <li>• 继续修改并重新提交（不消耗额外次数）</li>
+            <li>• <a href="community.html" style="color: var(--bean-green-700);">去江湖茶馆</a> 问编辑具体原因</li>
+            <li>• 等待系统通知（无需刷新页面）</li>
+          </ul>
+        `;
+        action.textContent = '去茶馆问问';
+        action.href = 'community.html';
+        action.style.display = '';
+        DL.user.addUpload({ id: 'u' + Date.now(), title: document.getElementById('f-title').value, state: 'warn', time: Date.now() });
+      } else {
+        icon.style.background = 'var(--state-deny)'; icon.style.color = 'var(--paper-50)';
+        icon.innerHTML = DL.icon('x', 36);
+        title.textContent = '✗ 未通过审核';
+        desc.textContent = '根据豆绿集投稿公约，这份作品不能上架。';
+        detail.innerHTML = `
+          <div class="kicker" style="margin-bottom: 8px;">常见原因</div>
+          <ul style="list-style: none; padding: 0; font-size: 13px; line-height: 1.8; color: var(--ink-700);">
+            <li>• 含敏感词 / 联系方式 / 商业导流</li>
+            <li>• 涉及 NSFW / 暴力 / 政治内容</li>
+            <li>• 未授权角色（非 OC，非授权名单）</li>
+            <li>• 文件命名 / 格式 / 分辨率不合规</li>
+          </ul>
+        `;
+        action.textContent = '看看公约';
+        action.href = 'community.html#guideline';
+        action.style.display = '';
+        DL.user.addUpload({ id: 'u' + Date.now(), title: document.getElementById('f-title').value, state: 'deny', time: Date.now() });
+      }
+      modal.style.display = 'flex';
+    });
+    document.getElementById('result-close').addEventListener('click', () => {
+      document.getElementById('result-modal').style.display = 'none';
+    });
+    document.getElementById('result-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'result-modal') document.getElementById('result-modal').style.display = 'none';
+    });
+  </script>
+</body>
+</html>
