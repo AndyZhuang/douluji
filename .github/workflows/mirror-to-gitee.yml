@@ -8,6 +8,8 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # secrets 没配齐时整个 job 直接跳过（不显示失败）
+    if: ${{ secrets.GITEE_USER != '' && secrets.GITEE_REPO != '' && secrets.GITEE_TOKEN != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,12 +23,15 @@ jobs:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
         run: |
           set -euo pipefail
-          if [[ -z "${GITEE_USER}" || -z "${GITEE_REPO}" || -z "${GITEE_TOKEN}" ]]; then
-            echo "::warning::缺少 secrets (GITEE_USER / GITEE_REPO / GITEE_TOKEN)，跳过镜像。"
-            echo "请到 https://github.com/AndyZhuang/douluji/settings/secrets/actions 添加。"
-            exit 78   # neutral 状态（不是失败）
-          fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add gitee "https://${GITEE_USER}:${GITEE_TOKEN}@gitee.com/${GITEE_USER}/${GITEE_REPO}.git"
           git push gitee --mirror
+
+  notify-missing-secrets:
+    if: ${{ secrets.GITEE_USER == '' || secrets.GITEE_REPO == '' || secrets.GITEE_TOKEN == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 提示配置 secrets
+        run: |
+          echo "::warning::Mirror to Gitee skipped: 请先到 https://github.com/AndyZhuang/douluji/settings/secrets/actions 添加 GITEE_USER / GITEE_REPO / GITEE_TOKEN"
