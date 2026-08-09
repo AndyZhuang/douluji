@@ -34,4 +34,4 @@ jobs:
     steps:
       - name: 提示配置 secrets
         run: |
-          echo "::warning::Mirror to Gitee skipped: 请先到 https://github.com/AndyZhuang/douluji/settings/secrets/actions 添加 GITEE_USER / GITEE_REPO / GITEE_TOKEN"
+          echo "::warning::Mirror to Gitee skipped: 请先到 https://github.com/AndyZhuang/douluji/settings/secrets/actions 添加 GITEE_USER=andyzhuanga / GITEE_REPO=douluji / GITEE_TOKEN=<gitee 私人令牌>"
